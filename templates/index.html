@@ -1,23 +1,29 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="log-stream" id="log-stream">
-    {% set logs = get_section(path="logs/_index.md") %}
-    {% set current_year_month = now() | date(format="%Y-%m") %}
+{% set logs = get_section(path="logs/_index.md") %}
+{% set current_year_month = now() | date(format="%Y-%m") %}
+{% set current_month_label = now() | date(format="%B %Y") %}
 
-    {% set_global count = 0 %}
+{% set_global count = 0 %}
+<div class="log-stream" id="log-stream">
     {% for page in logs.pages %}
         {% set page_year_month = page.date | date(format="%Y-%m") %}
-        
         {% if page_year_month == current_year_month %}
             {% set_global count = count + 1 %}
-            <article class="log-card" id="log-{{ page.date }}">
-                <div class="log-meta">
-                    <span class="badge-date">{{ page.date }}</span>
-                    {% if page.title and page.title != page.date %}
-                        <a href="{{ page.permalink }}" class="log-subtitle">{{ page.title }}</a>
-                    {% endif %}
-                </div>
+            <article class="log-card" id="log-{{ page.date }}" data-date="{{ page.date }}">
+                <header class="log-header">
+                    <div class="log-meta">
+                        <a href="{{ page.path | safe }}" class="log-date-link">
+                            <time class="log-date" datetime="{{ page.date }}">{{ page.date | date(format="%b %d, %Y") }}</time>
+                            <span class="log-weekday">{{ page.date | date(format="%a") }}</span>
+                        </a>
+                        {% if page.title and page.title != page.date %}
+                            <span class="log-meta-sep" aria-hidden="true">·</span>
+                            <a href="{{ page.path | safe }}" class="log-title">{{ page.title }}</a>
+                        {% endif %}
+                    </div>
+                </header>
                 <div class="log-body">
                     {{ page.content | safe }}
                 </div>
@@ -26,8 +32,9 @@
     {% endfor %}
 
     {% if count == 0 %}
-        <div class="log-card" id="no-logs-msg">
-            <p>No logs found for this month. Click a date on the calendar to view past archives.</p>
+        <div class="log-card empty-state" id="no-logs-msg">
+            <p class="empty-state-title">No logs yet for {{ current_month_label }}.</p>
+            <p class="empty-state-sub">Select a highlighted date on the calendar or browse the <a href="/logs/">archive</a>.</p>
         </div>
     {% endif %}
 </div>

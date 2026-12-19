@@ -1,31 +1,48 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>{{ section.title }}</title>
-    <link rel="stylesheet" href="/css/style.css">
-</head>
-<body>
-    <main class="container">
-        <header>
-            <h1><a href="/">← Home / Calendar</a></h1>
-            <h2>{{ section.title }} Archive</h2>
-        </header>
+{% extends "base.html" %}
 
-        <section class="log-stream">
-            {% for page in section.pages %}
-                <article class="daily-log-entry" id="log-{{ page.date }}">
-                    <div class="log-meta">
-                        <span class="log-date">{{ page.date }}</span>
-                    </div>
-                    <h3><a href="{{ page.permalink }}">{{ page.title }}</a></h3>
-                    <div class="log-body">
-                        {{ page.content | safe }}
-                    </div>
-                    <hr>
-                </article>
-            {% endfor %}
-        </section>
-    </main>
-</body>
-</html>
+{% block title %}Archive — Succinct Logs{% endblock %}
+
+{% block content %}
+<header class="stream-header">
+    <h1 class="stream-month-title">Archive</h1>
+    <span class="stream-month-count">{{ section.pages | length }} entries</span>
+</header>
+
+<div class="archive-container">
+    {% set_global last_month = "" %}
+    {% for page in section.pages %}
+        {% set current_month = page.date | date(format="%B %Y") %}
+        {% set current_ym = page.date | date(format="%Y-%m") %}
+        {% if current_month != last_month %}
+            {% if last_month != "" %}
+                </ul>
+            </section>
+            {% endif %}
+            <section class="archive-group">
+                <div class="archive-group-header">
+                    <h2 class="archive-month">{{ current_month }}</h2>
+                    <a href="/?month={{ current_ym }}" class="archive-month-link">View stream →</a>
+                </div>
+                <ul class="archive-list">
+            {% set_global last_month = current_month %}
+        {% endif %}
+        <li class="archive-item">
+            <a href="{{ page.path | safe }}" class="archive-row">
+                <time class="archive-date" datetime="{{ page.date }}">{{ page.date | date(format="%b %d") }}</time>
+                <span class="archive-weekday">{{ page.date | date(format="%a") }}</span>
+                <span class="archive-title">
+                    {% if page.title and page.title != page.date %}
+                        {{ page.title }}
+                    {% else %}
+                        <span class="archive-untitled">Daily notes</span>
+                    {% endif %}
+                </span>
+            </a>
+        </li>
+    {% endfor %}
+    {% if last_month != "" %}
+        </ul>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

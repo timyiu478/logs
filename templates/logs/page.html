@@ -1,15 +1,57 @@
 {% extends "base.html" %}
 
+{% block title %}{% if page.title and page.title != page.date %}{{ page.title }} · {% endif %}{{ page.date | date(format="%b %d, %Y") }} — Succinct Logs{% endblock %}
+
 {% block content %}
-<article class="log-card" id="log-{{ page.date }}">
-    <div class="log-meta">
-        <span class="badge-date">{{ page.date }}</span>
+<nav class="page-breadcrumb" aria-label="Breadcrumb">
+    <a href="/?month={{ page.date | date(format='%Y-%m') }}" class="back-link">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        <span>{{ page.date | date(format="%B %Y") }}</span>
+    </a>
+</nav>
+
+<article class="log-card log-card-single" id="log-{{ page.date }}" data-date="{{ page.date }}">
+    <header class="log-header">
+        <div class="log-meta">
+            <span class="log-date-link">
+                <time class="log-date" datetime="{{ page.date }}">{{ page.date | date(format="%b %d, %Y") }}</time>
+                <span class="log-weekday">{{ page.date | date(format="%A") }}</span>
+            </span>
+        </div>
         {% if page.title and page.title != page.date %}
-            <a href="{{ page.permalink }}" class="log-subtitle">{{ page.title }}</a>
+            <h1 class="log-page-title">{{ page.title }}</h1>
         {% endif %}
-    </div>
+    </header>
     <div class="log-body">
         {{ page.content | safe }}
     </div>
 </article>
+
+{% if page.higher or page.lower %}
+<nav class="log-pagination" aria-label="Adjacent logs">
+    {% if page.higher %}
+    <a href="{{ page.higher.path | safe }}" class="pagination-link pagination-prev" id="nav-prev-log">
+        <span class="pagination-label">← Older</span>
+        <span class="pagination-date">{{ page.higher.date | date(format="%b %d, %Y") }}</span>
+        {% if page.higher.title and page.higher.title != page.higher.date %}
+        <span class="pagination-title">{{ page.higher.title }}</span>
+        {% endif %}
+    </a>
+    {% else %}
+    <span class="pagination-spacer"></span>
+    {% endif %}
+
+    {% if page.lower %}
+    <a href="{{ page.lower.path | safe }}" class="pagination-link pagination-next" id="nav-next-log">
+        <span class="pagination-label">Newer →</span>
+        <span class="pagination-date">{{ page.lower.date | date(format="%b %d, %Y") }}</span>
+        {% if page.lower.title and page.lower.title != page.lower.date %}
+        <span class="pagination-title">{{ page.lower.title }}</span>
+        {% endif %}
+    </a>
+    {% endif %}
+</nav>
+{% endif %}
 {% endblock %}
